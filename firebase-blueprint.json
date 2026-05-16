@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Menu": {
+      "title": "MenuItem",
+      "description": "A menu item.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" }
+      },
+      "required": ["name", "price", "category"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "An upcoming event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "performer": { "type": "string" }
+      },
+      "required": ["title", "date", "type"]
+    },
+    "Performer": {
+      "title": "Performer",
+      "description": "A performer registration.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "type": { "type": "string" },
+        "duration": { "type": "string" },
+        "date": { "type": "string" },
+        "link": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "phone", "email", "type", "date", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/menu/{menuId}": {
+      "schema": "Menu",
+      "description": "Cafe menu items."
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Upcoming events schedule."
+    },
+    "/performers/{performerId}": {
+      "schema": "Performer",
+      "description": "Performer applications."
+    }
+  }
+}

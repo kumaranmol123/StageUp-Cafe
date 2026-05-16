@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitives
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { return isSignedIn() && request.auth.token.email_verified == true; } // allow all verified for preview
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+
+    // Validation
+    function isValidPerformer(data) {
+      return data.keys().hasAll(['name', 'phone', 'email', 'type', 'date', 'status', 'createdAt']) &&
+        data.name is string && data.name.size() <= 100 &&
+        data.phone is string && data.phone.size() <= 30 &&
+        data.email is string && data.email.size() <= 100 &&
+        data.type is string && data.type.size() <= 50 &&
+        data.date is string && data.date.size() <= 50 &&
+        data.status is string && data.status.size() <= 20 &&
+        data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    // Performer applications
+    match /performers/{performerId} {
+      allow read: if isAdmin();
+      allow create: if isValidId(performerId) && isValidPerformer(incoming()) && incoming().status == 'pending';
+      allow update: if isValidId(performerId) && isAdmin() &&
+                    // Admin can ONLY update status
+                    incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+                    incoming().status in ['approved', 'rejected', 'pending'];
+    }
+
+    // Menu 
+    match /menu/{menuId} {
+      // Anyone can read
+      allow read: if true;
+      allow write: if false; // Must be modified through external tools for now
+    }
+
+    // Events
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

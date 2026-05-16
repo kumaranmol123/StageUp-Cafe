@@ -1,0 +1,8 @@
+{
+  "name": "StageUp Cafe",
+  "description": "A cafe and restaurant website featuring online ordering, table booking, and a platform for performers to register and showcase their talent.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
